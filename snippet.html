@@ -1,0 +1,31 @@
+<!--
+  Equipment Estimator — inline drop-in snippets for CapyCalc.
+  Three pastes total. Math + UI handle themselves.
+-->
+
+<!-- ── 1.  Paste alongside CapyCalc's existing `<div class="panel">` blocks. ── -->
+<div class="panel" id="panel-equipment-estimator"></div>
+
+
+<!-- ── 2.  Add a sidebar nav-item. The CapyCalc nav uses inline       -->
+<!--       onclick="showPanel('<id>', this)" — match that pattern so   -->
+<!--       the host's existing showPanel() picks it up without changes.-->
+<button class="nav-item" onclick="showPanel('equipment-estimator', this)">⚒ Equipment</button>
+
+
+<!-- ── 3.  Include the supplemental CSS + JS. Place near the end of    -->
+<!--       <body>, after the existing CapyCalc scripts and styles.       -->
+<link rel="stylesheet" href="panel.css">
+<script src="panel.js"></script>
+
+
+<!--
+  Done. `panel.js` auto-mounts when the DOM is ready: it finds
+  #panel-equipment-estimator, populates the markup, and wires up the
+  math (~9 KB JS, no dependencies).
+
+  If you'd rather mount on a different element (e.g. a panel ID
+  controlled by your existing routing), skip step 1 and call:
+
+      EquipmentEstimator.init(document.querySelector('#my-container'));
+-->

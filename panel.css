@@ -1,0 +1,457 @@
+/*!
+ * Equipment Estimator — supplemental CSS for the inline panel.
+ *
+ * Every non-media rule below is scoped to .ee-panel (panel.js adds
+ * that class to its root). The column-count override is
+ * .ee-panel.panel.active so it never leaks to another CapyCalc panel.
+ *
+ * The widget reuses host classes verbatim:
+ *   .panel .panel.active .sec-hdr .page-title .page-sub
+ *   .results-wrap .rt .rc .rl
+ *   .ie-btn-row .ie-btn .ie-btn-secondary
+ *   .qual-dot .qual-dot.epic .qual-dot.legendary .qual-dot.mythic
+ *   .qual-legendary .qual-mythic
+ *
+ * Invented rules (missing on host) — all scoped under .ee-panel:
+ *   .qual-epic                       text colour the host omitted
+ *   .ee-vh                           visually-hidden label
+ *   .ee-top, .ee-stat                top result-stat row
+ *   .ee-grid, .ee-steps, .ee-step    "what to do" recipe-steps list
+ *   .ee-ladder                       "where you stand" tier-by-tier dashboard
+ *   .ee-inv, .ee-inv-grid, .ee-inv-row inventory editor
+ *   .ee-toptip                       overshoot banner
+ *   .ee-prose, .ee-prose-pad         math-model paragraph styling
+ *   .ee-details, .ee-hint            section affordances
+ */
+
+/* ── Single-column flow for this panel only. */
+.ee-panel.panel.active {
+  column-count: 1 !important;
+  max-width: 1180px;
+}
+
+/* ── Visually hidden helper. */
+.ee-panel .ee-vh {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── Tier text colour the host doesn't ship. */
+.ee-panel .qual-epic { color: #a855f7; }
+
+/* ── HTML hidden attr vs host's display: flex. */
+.ee-panel [hidden] { display: none !important; }
+
+/* ── Sec-hdr right-side hint. */
+.ee-panel .sec-hdr .ee-hint {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* ── Top stats row (target dropdown + 2 result cards). */
+.ee-panel .ee-top {
+  display: grid;
+  grid-template-columns: 320px 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+@media (max-width: 820px) {
+  .ee-panel .ee-top { grid-template-columns: 1fr; }
+}
+.ee-panel .ee-stat {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.ee-panel .ee-stat-h {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text3);
+}
+.ee-panel .ee-stat-v {
+  font-size: 24px; font-weight: 800; color: var(--text);
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.ee-panel .ee-stat-e {
+  font-size: 11px; color: var(--text2); line-height: 1.45; margin-top: 2px;
+}
+.ee-panel .ee-stat.ee-target {
+  background: var(--gold2);
+  border-color: rgba(240,180,41,0.30);
+}
+.ee-panel .ee-stat.ee-target .ee-stat-h { color: var(--gold); }
+.ee-panel .ee-stat.ee-target select {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 16px; font-weight: 700;
+  padding: 8px 28px 8px 12px;
+  -webkit-appearance: none; appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 2px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a8499'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+.ee-panel .ee-stat.ee-target select:focus { border-color: var(--acc); outline: none; }
+.ee-panel .ee-stat[data-ee="result-exact"] .ee-stat-v { color: var(--acc); }
+.ee-panel .ee-stat[data-ee="result-other"] .ee-stat-v { color: var(--legend, #d97706); }
+.ee-panel .ee-stat.zero { border-color: rgba(62,207,142,0.30); }
+.ee-panel .ee-stat.zero .ee-stat-v { color: var(--green); font-size: 18px; font-weight: 700; }
+.ee-panel .ee-stat .ee-met-mark { font-size: 24px; font-weight: 800; line-height: 1; margin-right: 4px; vertical-align: -2px; }
+
+/* ── Overshoot banner. */
+.ee-panel .ee-toptip {
+  background: rgba(62,207,142,0.10);
+  border: 1px solid rgba(62,207,142,0.30);
+  color: var(--green);
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  margin: 6px 0 14px;
+  line-height: 1.45;
+}
+.ee-panel .ee-toptip strong { color: var(--green); }
+
+/* ── Side-by-side grid for Inventory + Steps. Inventory comes first
+ * in DOM so mobile (1-col) stacks it on top, which the user wants. */
+.ee-panel .ee-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) { .ee-panel .ee-grid { grid-template-columns: 1fr; } }
+
+/* ── Single progress bar under the Target stat row. Shows how
+ * close the user's accumulated raw-mat budget is to the goal. */
+.ee-panel .ee-progress {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 14px;
+}
+.ee-panel .ee-progress-bar {
+  flex: 1;
+  height: 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.ee-panel .ee-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  border-radius: 5px;
+  transition: width 0.25s ease-out;
+  width: 0%;
+}
+.ee-panel .ee-progress-meta {
+  display: flex; align-items: baseline; gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ee-panel .ee-progress-pct {
+  font-size: 14px; font-weight: 800; color: var(--text);
+}
+.ee-panel .ee-progress-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text3);
+}
+
+/* ── Recipe steps. */
+.ee-panel .ee-steps { display: flex; flex-direction: column; gap: 8px; }
+.ee-panel .ee-step {
+  position: relative;
+  display: grid; grid-template-columns: 34px 1fr; gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.ee-panel .ee-step::before {
+  content: '';
+  position: absolute; left: 28px; top: -8px; width: 2px; height: 8px;
+  background: var(--border);
+}
+.ee-panel .ee-step:first-child::before { display: none; }
+
+.ee-panel .ee-step-marker {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+  background: var(--bg2);
+  color: var(--text3);
+  border: 2px solid var(--border2);
+  margin-top: 1px;
+}
+/* Per-rarity accent tokens. Each step's tier-rarity class scopes
+ * a --ee-r color so next/ready states pick up the right hue:
+ * Epic purple, Legendary gold/amber, Mythic red. */
+.ee-panel .ee-step.ee-r-epic      { --ee-r: #a855f7; --ee-r-soft: rgba(168,85,247,0.20); --ee-r-edge: rgba(168,85,247,0.45); }
+.ee-panel .ee-step.ee-r-legendary { --ee-r: #d97706; --ee-r-soft: rgba(217,119,6,0.22);  --ee-r-edge: rgba(217,119,6,0.50);  }
+.ee-panel .ee-step.ee-r-mythic    { --ee-r: #dc2626; --ee-r-soft: rgba(220,38,38,0.22);  --ee-r-edge: rgba(220,38,38,0.50);  }
+
+.ee-panel .ee-step.done    .ee-step-marker { background: var(--green); color: #0f1117; border-color: var(--green); }
+.ee-panel .ee-step.next    .ee-step-marker { background: var(--ee-r); color: #fff; border-color: var(--ee-r); box-shadow: 0 0 0 4px var(--ee-r-soft); }
+.ee-panel .ee-step.ready   .ee-step-marker { background: var(--bg3); color: var(--ee-r); border-color: var(--ee-r-edge); }
+.ee-panel .ee-step.locked  .ee-step-marker { background: var(--bg2); color: var(--text3); }
+.ee-panel .ee-step.locked  { opacity: 0.7; }
+.ee-panel .ee-step.next    { border-color: var(--ee-r-edge); }
+.ee-panel .ee-step.ready   { border-color: var(--border2); }
+.ee-panel .ee-step.done    { opacity: 0.9; }
+
+.ee-panel .ee-step-body { min-width: 0; }
+.ee-panel .ee-step-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.ee-panel .ee-step-title { font-size: 12px; font-weight: 700; color: var(--text); }
+/* Status labels — text only, never button-shaped, never clickable. */
+.ee-panel .ee-step-pill {
+  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  flex-shrink: 0; user-select: none; cursor: default;
+  background: transparent; border: 0; padding: 0;
+}
+.ee-panel .ee-step.done    .ee-step-pill { color: var(--green); }
+.ee-panel .ee-step.next    .ee-step-pill { color: var(--ee-r); }
+.ee-panel .ee-step.ready   .ee-step-pill { color: var(--ee-r); opacity: 0.8; }
+.ee-panel .ee-step.locked  .ee-step-pill { color: var(--text3); }
+
+.ee-panel .ee-step-recipe { font-size: 11px; color: var(--text2); line-height: 1.45; }
+.ee-panel .ee-step-cost { color: var(--text3); }
+.ee-panel .ee-step-ask {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ee-r);
+  background: var(--ee-r-soft);
+  border: 1px solid var(--ee-r-edge);
+  border-radius: 6px;
+  padding: 6px 9px;
+  line-height: 1.4;
+}
+
+/* ── Inventory hint banner — names the items the NEXT step needs and
+ * points the user at the specific cells in the grid below. */
+.ee-panel .ee-inv-hint {
+  margin: 0 0 10px;
+  padding: 9px 14px;
+  background: var(--acc2);
+  border: 1px solid var(--acc3);
+  border-radius: 7px;
+  color: var(--acc);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ee-panel .ee-inv-hint strong { color: var(--text); font-weight: 700; }
+
+/* ── Inventory editor. 3 rarity columns (Epic | Legendary | Mythic),
+ * tiers flow top-to-bottom within each column. */
+.ee-panel .ee-inv {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.ee-panel .ee-inv-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 14px;
+  background: var(--bg3);
+}
+.ee-panel .ee-inv-col { display: flex; flex-direction: column; gap: 4px; }
+.ee-panel .ee-inv-col-h {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding-bottom: 4px;
+}
+.ee-panel .ee-inv-col-sub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 92px;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 8px 4px;
+  margin-bottom: 4px;
+  text-align: center;
+}
+.ee-panel .ee-inv-col-sub > span:nth-child(1) { color: var(--text3); }
+.ee-panel .ee-inv-col-sub > span:nth-child(2) {
+  color: var(--gold);
+  background: var(--gold2);
+  border: 1px solid var(--gold3);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.ee-panel .ee-inv-col-sub > span:nth-child(3) {
+  color: var(--acc);
+  background: var(--acc2);
+  border: 1px solid var(--acc3);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.ee-panel .ee-inv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 92px;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  background: var(--bg2);
+  border-radius: 6px;
+}
+/* Color-tint each cell to mirror its column header — gold (same) /
+ * accent (any-other) — so the two buckets stay visually distinct at
+ * a glance. Background-only (no border, no padding) so the
+ * existing 92px column width keeps fitting [−] [input] [+]. */
+.ee-panel .ee-inv-row > .ee-inv-cell:nth-child(2) {
+  background: var(--gold2);
+  border-radius: 5px;
+}
+.ee-panel .ee-inv-row > .ee-inv-cell:nth-child(3) {
+  background: var(--acc2);
+  border-radius: 5px;
+}
+.ee-panel .ee-inv-label {
+  font-size: 11px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Each cell: [−] [input] [+]. Flexbox so the three children pack tight. */
+.ee-panel .ee-inv-cell {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  justify-content: flex-end;
+}
+.ee-panel .ee-inv-step {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  color: var(--text2);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+.ee-panel .ee-inv-step:hover { color: var(--acc); border-color: var(--acc); background: var(--bg); }
+.ee-panel .ee-inv-step:active { background: var(--bg4); }
+
+.ee-panel .ee-inv-row input.num {
+  width: 34px;
+  min-width: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 4px 6px;
+  text-align: center;
+  outline: none;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  flex-shrink: 0;
+}
+.ee-panel .ee-inv-row input.num:focus { border-color: var(--acc); background: var(--bg); }
+.ee-panel .ee-inv-row input.num::-webkit-inner-spin-button,
+.ee-panel .ee-inv-row input.num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ee-panel .ee-inv .ie-btn-row { padding: 10px 14px; background: var(--bg2); border-top: 1px solid var(--border); margin: 0; }
+
+/* ── Details/summary block for the cost reference. */
+.ee-panel .ee-details {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+.ee-panel .ee-details summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--text3);
+  list-style: none;
+}
+.ee-panel .ee-details summary::-webkit-details-marker { display: none; }
+.ee-panel .ee-details summary::before { content: "▸ "; color: var(--text3); display: inline-block; }
+.ee-panel .ee-details[open] summary::before { content: "▾ "; }
+.ee-panel .ee-details summary:hover { color: var(--text); }
+.ee-panel .ee-details .results-wrap { border: none; border-top: 1px solid var(--border); border-radius: 0; margin: 0; }
+
+/* ── Math-model prose. */
+.ee-panel .ee-prose-pad { padding: 12px 16px; border-top: 1px solid var(--border); }
+.ee-panel .ee-prose { font-size: 12px; color: var(--text2); line-height: 1.55; }
+.ee-panel .ee-prose + .ee-prose { margin-top: 8px; }
+.ee-panel .ee-prose strong { color: var(--text); }
+.ee-panel .ee-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; background: var(--bg4);
+  padding: 1px 5px; border-radius: 3px; color: var(--text);
+}
+
+/* ── page-sub link colour. */
+.ee-panel .page-sub a { color: var(--acc); text-decoration: none; }
+.ee-panel .page-sub a:hover { text-decoration: underline; }
+
+/* ── Focus rings on interactive elements. */
+.ee-panel button.ie-btn:focus-visible,
+.ee-panel select:focus-visible,
+.ee-panel input.num:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 0;
+  border-radius: 6px;
+}
+
+/* ── Narrow viewports. Keep the inventory row horizontal (label + same
+ * + any-other) so each tier stays a single skimmable line. Inputs
+ * shrink instead of stacking. */
+@media (max-width: 480px) {
+  .ee-panel .sec-hdr {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .ee-panel .ee-top { grid-template-columns: 1fr; }
+  .ee-panel .ee-inv-grid { padding: 10px; gap: 10px; }
+  .ee-panel .ee-inv-row {
+    grid-template-columns: minmax(0, 1fr) 82px 82px;
+    padding: 4px 6px;
+  }
+  .ee-panel .ee-inv-row input.num { width: 28px; padding: 4px 4px; font-size: 11px; }
+  .ee-panel .ee-inv-step { width: 24px; height: 24px; font-size: 13px; }
+  .ee-panel .ee-inv-col-sub { grid-template-columns: minmax(0, 1fr) 82px 82px; font-size: 8px; }
+  .ee-panel .ee-inv-label { font-size: 11px; }
+  .ee-panel .pill { font-size: 9px; padding: 1px 5px; }
+  .ee-panel .ee-step { padding: 8px 10px; }
+  .ee-panel .ee-step-recipe { font-size: 10px; }
+  .ee-panel .ee-stat-v { font-size: 20px; }
+  .ee-panel .ee-stat.zero .ee-stat-v { font-size: 15px; }
+}
